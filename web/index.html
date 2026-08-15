@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CPU Scheduling & OS Process Simulator | Interactive OS Lab</title>
+  <meta name="description" content="State-of-the-art interactive CPU Scheduling and OS Process Simulator with live Gantt charts, step-by-step playback, multi-algorithm comparison, and C++ backend support.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <div class="background-glow glow-1"></div>
+  <div class="background-glow glow-2"></div>
+
+  <div class="app-wrapper">
+    <!-- TOP NAVIGATION BAR -->
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <line x1="9" y1="1" x2="9" y2="4"></line>
+            <line x1="15" y1="1" x2="15" y2="4"></line>
+            <line x1="9" y1="20" x2="9" y2="23"></line>
+            <line x1="15" y1="20" x2="15" y2="23"></line>
+            <line x1="20" y1="9" x2="23" y2="9"></line>
+            <line x1="20" y1="14" x2="23" y2="14"></line>
+            <line x1="1" y1="9" x2="4" y2="9"></line>
+            <line x1="1" y1="14" x2="4" y2="14"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="logo-title">OS CPU Scheduling <span class="badge-tag">Pro Lab</span></h1>
+          <p class="logo-subtitle">Process Execution, Real-Time Animation & Algorithm Benchmarking</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div id="engineStatus" class="engine-badge client-engine" title="Simulation Engine Status">
+          <span class="status-dot"></span>
+          <span id="engineLabel">Client Engine Active</span>
+        </div>
+        <button id="themeToggle" class="btn-icon" title="Toggle Theme (Dark / Light)">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+        <button id="openTheoryBtn" class="btn btn-secondary btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          Theory & Formulas
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN TABS -->
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-tab="simulatorTab">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        Simulator & Live Animator
+      </button>
+      <button class="tab-btn" data-tab="compareTab">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        Algorithm Comparison Matrix
+      </button>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="main-content">
+      <!-- TAB 1: SIMULATOR -->
+      <div id="simulatorTab" class="tab-content active">
+        <!-- TOP CONTROL TOOLBAR -->
+        <section class="card config-panel">
+          <div class="config-grid">
+            <div class="form-group">
+              <label for="algorithm">Scheduling Algorithm</label>
+              <div class="select-wrapper">
+                <select id="algorithm">
+                  <option value="FCFS">First-Come, First-Served (FCFS)</option>
+                  <option value="SJF">Shortest Job First (SJF - Non-Preemptive)</option>
+                  <option value="SRTF">Shortest Remaining Time First (SRTF)</option>
+                  <option value="Priority">Priority (Non-Preemptive)</option>
+                  <option value="Priority (Preemptive)">Priority (Preemptive)</option>
+                  <option value="Round Robin" selected>Round Robin (RR)</option>
+                  <option value="HRRN">Highest Response Ratio Next (HRRN)</option>
+                  <option value="LJF">Longest Job First (LJF)</option>
+                  <option value="LRTF">Longest Remaining Time First (LRTF)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" id="quantumBox">
+              <label for="quantum">Time Quantum (Q)</label>
+              <input id="quantum" type="number" min="1" max="50" value="2">
+            </div>
+
+            <div class="form-group" id="contextSwitchBox">
+              <label for="contextSwitch">Context Switch Overhead</label>
+              <input id="contextSwitch" type="number" min="0" max="10" value="0">
+            </div>
+
+            <div class="form-group" id="priorityRuleBox">
+              <label for="priorityOrder">Priority Convention</label>
+              <div class="select-wrapper">
+                <select id="priorityOrder">
+                  <option value="lower">Lower Number = Higher Priority (UNIX)</option>
+                  <option value="higher">Higher Number = Higher Priority</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group presets-group">
+              <label for="presetSelect">Educational Presets</label>
+              <div class="select-wrapper">
+                <select id="presetSelect">
+                  <option value="">-- Choose Preset --</option>
+                  <option value="sample">Standard Balanced Workload</option>
+                  <option value="convoy">Convoy Effect (FCFS Bottleneck)</option>
+                  <option value="starvation">Starvation in Priority / SJF</option>
+                  <option value="rr_quantum">Round Robin Quantum Sensitivity</option>
+                  <option value="idle_gaps">Intermittent Arrivals (Idle CPU Gaps)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-toolbar">
+            <button id="run" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              Run Simulation
+            </button>
+            <button id="randomizeBtn" class="btn btn-secondary" title="Generate Random Processes">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+              Randomize
+            </button>
+            <button id="exportCsvBtn" class="btn btn-ghost" title="Export Process Set as CSV">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Export CSV
+            </button>
+            <label class="btn btn-ghost file-label" title="Import Process Set from CSV">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Import CSV
+              <input type="file" id="importCsvInput" accept=".csv" style="display: none;">
+            </label>
+          </div>
+        </section>
+
+        <!-- PROCESS INPUT TABLE -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Process Control Block (PCB) Table</h2>
+              <span id="processCountBadge" class="count-badge">4 Processes</span>
+            </div>
+            <div class="table-actions">
+              <button id="add" class="btn btn-secondary btn-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add Process
+              </button>
+              <button id="clearAllBtn" class="btn btn-danger-outline btn-sm">Clear All</button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 80px;">Color</th>
+                  <th>PID</th>
+                  <th>Arrival Time (AT)</th>
+                  <th>Burst Time (BT)</th>
+                  <th>Priority</th>
+                  <th style="width: 90px; text-align: center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="processes"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ERROR NOTIFICATION -->
+        <div id="error" class="alert alert-danger hidden">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span id="errorMsg"></span>
+        </div>
+
+        <!-- OVERALL STATS METRICS GRID -->
+        <section class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon-wrap icon-purple">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Average Waiting Time</span>
+              <strong id="avgWaiting" class="metric-value">—</strong>
+              <span class="metric-formula">Avg (TAT - Burst)</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon-wrap icon-cyan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Average Turnaround Time</span>
+              <strong id="avgTurnaround" class="metric-value">—</strong>
+              <span class="metric-formula">Avg (Completion - Arrival)</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon-wrap icon-emerald">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Average Response Time</span>
+              <strong id="avgResponse" class="metric-value">—</strong>
+              <span class="metric-formula">Avg (First Run - Arrival)</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon-wrap icon-amber">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">CPU Utilization</span>
+              <strong id="cpu" class="metric-value">—</strong>
+              <span id="subMetrics" class="metric-formula">Throughput: —</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- LIVE ANIMATION & VISUAL STEPPER -->
+        <section class="card playback-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Real-Time CPU Execution & Ready Queue Visualizer</h2>
+              <span id="playbackStatusBadge" class="status-pill status-ready">Ready</span>
+            </div>
+            <div class="playback-controls">
+              <button id="stepBackBtn" class="btn-icon-btn" title="Step Back (1 Time Unit)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+              </button>
+              <button id="playPauseBtn" class="btn btn-primary btn-sm">
+                <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span id="playBtnText">Play</span>
+              </button>
+              <button id="stepForwardBtn" class="btn-icon-btn" title="Step Forward (1 Time Unit)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+              </button>
+              <button id="resetAnimBtn" class="btn-icon-btn" title="Reset Timeline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              </button>
+              <div class="speed-control">
+                <label for="playbackSpeed">Speed:</label>
+                <select id="playbackSpeed">
+                  <option value="2000">0.5x</option>
+                  <option value="1000" selected>1.0x</option>
+                  <option value="500">2.0x</option>
+                  <option value="250">4.0x</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- ANIMATION DISPLAY BOARD -->
+          <div class="animator-board">
+            <!-- CPU CORE MONITOR -->
+            <div class="core-panel">
+              <div class="panel-tag">CPU Core Status</div>
+              <div id="cpuCore" class="cpu-core-box idle">
+                <div class="cpu-core-chip">
+                  <div class="chip-socket"></div>
+                  <div class="chip-content">
+                    <span class="core-label">CURRENT PROCESS</span>
+                    <strong id="cpuRunningPid" class="running-pid">IDLE</strong>
+                    <span id="cpuRunningTime" class="running-time">Time: 0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- READY QUEUE & PROCESS STATES -->
+            <div class="queue-panel">
+              <div class="panel-tag">Ready Queue (RAM)</div>
+              <div id="readyQueueContainer" class="ready-queue-track">
+                <span class="queue-empty-text">Queue is currently empty.</span>
+              </div>
+
+              <div class="process-state-counts">
+                <div class="state-badge state-ready-badge">Ready: <span id="readyCount">0</span></div>
+                <div class="state-badge state-running-badge">Running: <span id="runningCount">0</span></div>
+                <div class="state-badge state-waiting-badge">Not Arrived: <span id="notArrivedCount">0</span></div>
+                <div class="state-badge state-completed-badge">Completed: <span id="completedCount">0</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TIME SCRUBBER SLIDER -->
+          <div class="scrubber-wrapper">
+            <div class="scrubber-labels">
+              <span>Time: <strong id="currentTimeLabel">0</strong> / <span id="maxTimeLabel">0</span></span>
+              <span id="currentEventDesc" class="event-desc">Simulation not started.</span>
+            </div>
+            <input type="range" id="timeScrubber" min="0" max="0" value="0" step="1">
+          </div>
+        </section>
+
+        <!-- GANTT CHART -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Gantt Schedule Timeline</h2>
+              <span id="totalTimeBadge" class="info-badge">Total Time: —</span>
+            </div>
+            <div class="gantt-legend">
+              <div class="legend-item"><span class="legend-box p-color-sample"></span> Process Execution</div>
+              <div class="legend-item"><span class="legend-box idle-box"></span> CPU Idle</div>
+              <div class="legend-item"><span class="legend-box cs-box"></span> Context Switch</div>
+            </div>
+          </div>
+
+          <div class="gantt-scroll-container">
+            <div id="gantt" class="gantt empty">Run a simulation to generate the Gantt chart schedule.</div>
+          </div>
+          <div id="ganttTooltip" class="gantt-tooltip hidden"></div>
+        </section>
+
+        <!-- RESULTS TABLE -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Detailed Process Execution Metrics</h2>
+            </div>
+            <button id="exportResultsBtn" class="btn btn-secondary btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Export Results CSV
+            </button>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Process</th>
+                  <th>Arrival (AT)</th>
+                  <th>Burst (BT)</th>
+                  <th>Priority</th>
+                  <th>Completion (CT)</th>
+                  <th>Turnaround (TAT)</th>
+                  <th>Waiting (WT)</th>
+                  <th>Response (RT)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="results">
+                <tr><td colspan="9" class="text-center empty-cell">No results yet. Click "Run Simulation" above.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: ALGORITHM COMPARISON -->
+      <div id="compareTab" class="tab-content">
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Cross-Algorithm Performance Benchmark</h2>
+              <p class="card-subtitle">Run your current process set against all 9 scheduling algorithms simultaneously.</p>
+            </div>
+            <button id="runComparisonBtn" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              Benchmark All Algorithms
+            </button>
+          </div>
+
+          <div id="winnerBanner" class="winner-banner hidden">
+            <div class="winner-trophy">🏆</div>
+            <div>
+              <h3 id="winnerTitle">Recommended Algorithm: —</h3>
+              <p id="winnerDesc">Achieved the lowest average turnaround and waiting time for this workload.</p>
+            </div>
+          </div>
+
+          <div class="comparison-charts-grid">
+            <div class="chart-panel">
+              <h3>Average Waiting Time (Lower is Better)</h3>
+              <div id="waitingTimeChart" class="bar-chart-container"></div>
+            </div>
+
+            <div class="chart-panel">
+              <h3>Average Turnaround Time (Lower is Better)</h3>
+              <div id="turnaroundChart" class="bar-chart-container"></div>
+            </div>
+
+            <div class="chart-panel">
+              <h3>CPU Utilization % (Higher is Better)</h3>
+              <div id="cpuUtilChart" class="bar-chart-container"></div>
+            </div>
+
+            <div class="chart-panel">
+              <h3>Average Response Time (Lower is Better)</h3>
+              <div id="responseChart" class="bar-chart-container"></div>
+            </div>
+          </div>
+
+          <div class="table-container" style="margin-top: 24px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Avg Waiting (WT)</th>
+                  <th>Avg Turnaround (TAT)</th>
+                  <th>Avg Response (RT)</th>
+                  <th>CPU Utilization</th>
+                  <th>Throughput</th>
+                  <th>Total Time</th>
+                  <th>Rank</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonTableBody">
+                <tr><td colspan="8" class="text-center empty-cell">Click "Benchmark All Algorithms" to evaluate performance.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- THEORY MODAL -->
+    <div id="theoryModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>OS CPU Scheduling Cheat Sheet & Formulas</h2>
+          <button id="closeTheoryBtn" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="theory-section">
+            <h3>Key Metric Formulas</h3>
+            <div class="formula-cards">
+              <div class="formula-card">
+                <strong>Turnaround Time (TAT)</strong>
+                <code>TAT = Completion Time (CT) − Arrival Time (AT)</code>
+                <p>Total time spent from submission until completion.</p>
+              </div>
+              <div class="formula-card">
+                <strong>Waiting Time (WT)</strong>
+                <code>WT = Turnaround Time (TAT) − Burst Time (BT)</code>
+                <p>Total time spent sitting in the Ready Queue.</p>
+              </div>
+              <div class="formula-card">
+                <strong>Response Time (RT)</strong>
+                <code>RT = First CPU Run Time − Arrival Time (AT)</code>
+                <p>Time from submission until first CPU allocation.</p>
+              </div>
+              <div class="formula-card">
+                <strong>CPU Utilization</strong>
+                <code>Utilization = (CPU Busy Time / Total Schedule Time) × 100%</code>
+                <p>Percentage of time the CPU was actively executing user code.</p>
+              </div>
+              <div class="formula-card">
+                <strong>Highest Response Ratio Next (HRRN)</strong>
+                <code>Response Ratio = (Waiting Time + Burst Time) / Burst Time</code>
+                <p>Dynamically prevents starvation by boosting priority as waiting time increases.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="theory-section">
+            <h3>Algorithm Summary</h3>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm</th>
+                    <th>Type</th>
+                    <th>Optimal For</th>
+                    <th>Key Characteristics & Pitfalls</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>FCFS</strong></td>
+                    <td>Non-Preemptive</td>
+                    <td>Batch systems</td>
+                    <td>Suffers from the <em>Convoy Effect</em> when long jobs arrive first.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SJF</strong></td>
+                    <td>Non-Preemptive</td>
+                    <td>Minimizing Average WT</td>
+                    <td>Provably minimum avg WT for non-preemptive, but risks starvation of long jobs.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SRTF</strong></td>
+                    <td>Preemptive SJF</td>
+                    <td>Optimal Avg WT</td>
+                    <td>Preempts currently running process if a shorter job arrives. Frequent context switches.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Round Robin</strong></td>
+                    <td>Preemptive</td>
+                    <td>Interactive / Time-sharing</td>
+                    <td>Fair CPU allocation. Performance depends heavily on time quantum size $Q$.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Priority</strong></td>
+                    <td>Preemptive / Non-Preemptive</td>
+                    <td>Real-time / Critical OS tasks</td>
+                    <td>Can lead to indefinite blocking (starvation). Solved via Aging.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>HRRN</strong></td>
+                    <td>Non-Preemptive</td>
+                    <td>Balanced throughput & fairness</td>
+                    <td>Prevents starvation without preemption overhead using dynamic response ratio.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <p>CPU Scheduling OS Simulator • C++ Core Engine & Modern Browser Architecture • Designed for Operating System Education & Placement Prep</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
