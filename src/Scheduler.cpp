@@ -112,9 +112,7 @@ bool comparePriority(int p1, int p2, bool higherIsBetter) {
 
 } // namespace
 
-// ==========================================
 // FCFS
-// ==========================================
 std::string FCFSScheduler::name() const { return "FCFS"; }
 
 ScheduleResult FCFSScheduler::run(const std::vector<Process>& input, const SchedulerOptions& options) const {
@@ -148,9 +146,7 @@ ScheduleResult FCFSScheduler::run(const std::vector<Process>& input, const Sched
     return finish(input, g, name());
 }
 
-// ==========================================
 // SJF (Non-preemptive)
-// ==========================================
 std::string SJFScheduler::name() const { return "SJF"; }
 
 ScheduleResult SJFScheduler::run(const std::vector<Process>& input, const SchedulerOptions& options) const {
@@ -197,9 +193,7 @@ ScheduleResult SJFScheduler::run(const std::vector<Process>& input, const Schedu
     return finish(input, g, name());
 }
 
-// ==========================================
 // SRTF (Preemptive SJF)
-// ==========================================
 std::string SRTFScheduler::name() const { return "SRTF"; }
 
 ScheduleResult SRTFScheduler::run(const std::vector<Process>& input, const SchedulerOptions& options) const {
@@ -249,9 +243,8 @@ ScheduleResult SRTFScheduler::run(const std::vector<Process>& input, const Sched
     return finish(input, g, name());
 }
 
-// ==========================================
+
 // Priority (Non-preemptive)
-// ==========================================
 std::string PriorityScheduler::name() const { return "Priority (Non-Preemptive)"; }
 
 ScheduleResult PriorityScheduler::run(const std::vector<Process>& input, const SchedulerOptions& options) const {
@@ -303,9 +296,7 @@ ScheduleResult PriorityScheduler::run(const std::vector<Process>& input, const S
     return finish(input, g, name());
 }
 
-// ==========================================
 // Priority (Preemptive)
-// ==========================================
 std::string PreemptivePriorityScheduler::name() const { return "Priority (Preemptive)"; }
 
 ScheduleResult PreemptivePriorityScheduler::run(const std::vector<Process>& input, const SchedulerOptions& options) const {
@@ -360,9 +351,7 @@ ScheduleResult PreemptivePriorityScheduler::run(const std::vector<Process>& inpu
     return finish(input, g, name());
 }
 
-// ==========================================
 // Round Robin
-// ==========================================
 std::string RoundRobinScheduler::name() const { return "Round Robin"; }
 
 ScheduleResult RoundRobinScheduler::run(const std::vector<Process>& input, const SchedulerOptions& options) const {
@@ -434,9 +423,7 @@ ScheduleResult RoundRobinScheduler::run(const std::vector<Process>& input, const
     return finish(input, g, name());
 }
 
-// ==========================================
 // HRRN (Highest Response Ratio Next)
-// ==========================================
 std::string HRRNScheduler::name() const { return "HRRN"; }
 
 ScheduleResult HRRNScheduler::run(const std::vector<Process>& input, const SchedulerOptions& options) const {
@@ -489,9 +476,7 @@ ScheduleResult HRRNScheduler::run(const std::vector<Process>& input, const Sched
     return finish(input, g, name());
 }
 
-// ==========================================
 // LJF (Longest Job First - Non-preemptive)
-// ==========================================
 std::string LJFScheduler::name() const { return "LJF"; }
 
 ScheduleResult LJFScheduler::run(const std::vector<Process>& input, const SchedulerOptions& options) const {
@@ -538,9 +523,7 @@ ScheduleResult LJFScheduler::run(const std::vector<Process>& input, const Schedu
     return finish(input, g, name());
 }
 
-// ==========================================
 // LRTF (Longest Remaining Time First - Preemptive)
-// ==========================================
 std::string LRTFScheduler::name() const { return "LRTF"; }
 
 ScheduleResult LRTFScheduler::run(const std::vector<Process>& input, const SchedulerOptions& options) const {
@@ -590,9 +573,7 @@ ScheduleResult LRTFScheduler::run(const std::vector<Process>& input, const Sched
     return finish(input, g, name());
 }
 
-// ==========================================
 // Factory Function
-// ==========================================
 std::unique_ptr<Scheduler> createScheduler(const std::string& algorithm) {
     if (algorithm == "FCFS") return std::make_unique<FCFSScheduler>();
     if (algorithm == "SJF") return std::make_unique<SJFScheduler>();

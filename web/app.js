@@ -42,9 +42,7 @@ const state = {
 
 const $ = id => document.getElementById(id);
 
-// ============================================================================
 // STANDALONE JAVASCRIPT SCHEDULING ENGINE (100% Deterministic C++ Mirror)
-// ============================================================================
 
 function addSegment(g, pid, start, end) {
   if (start >= end) return;
@@ -531,9 +529,30 @@ const ClientSchedulers = {
   }
 };
 
-// ============================================================================
 // UI RENDERING & PROCESS CONTROL
-// ============================================================================
+
+function syncProcessesFromDOM() {
+  const rows = document.querySelectorAll("#processes tr");
+  if (!rows || rows.length === 0) return;
+  const procs = [];
+  rows.forEach((row, i) => {
+    const pidInput = row.querySelector('input[data-k="pid"]');
+    const arrInput = row.querySelector('input[data-k="arrival"]');
+    const burstInput = row.querySelector('input[data-k="burst"]');
+    const prioInput = row.querySelector('input[data-k="priority"]');
+    if (pidInput && arrInput && burstInput && prioInput) {
+      procs.push({
+        pid: Math.max(1, parseInt(pidInput.value, 10) || (i + 1)),
+        arrival: Math.max(0, parseInt(arrInput.value, 10) || 0),
+        burst: Math.max(1, parseInt(burstInput.value, 10) || 1),
+        priority: Math.max(0, parseInt(prioInput.value, 10) || 0)
+      });
+    }
+  });
+  if (procs.length > 0) {
+    state.processes = procs;
+  }
+}
 
 function renderProcesses() {
   const tbody = $("processes");
@@ -565,6 +584,7 @@ function renderProcesses() {
 
   document.querySelectorAll("#processes input").forEach(input => {
     input.addEventListener("input", e => {
+      resetPresetDropdown();
       const i = Number(e.target.dataset.i);
       const k = e.target.dataset.k;
       state.processes[i][k] = Math.max(k === "burst" || k === "pid" ? 1 : 0, Number(e.target.value));
@@ -573,6 +593,7 @@ function renderProcesses() {
 
   document.querySelectorAll("[data-delete]").forEach(btn => {
     btn.addEventListener("click", () => {
+      resetPresetDropdown();
       state.processes.splice(Number(btn.dataset.delete), 1);
       renderProcesses();
     });
@@ -691,9 +712,7 @@ function updateMetricsUI(metrics, gantt) {
   $("subMetrics").textContent = `Throughput: ${metrics.throughput ? metrics.throughput.toFixed(3) : 0} proc/unit`;
 }
 
-// ============================================================================
 // SIMULATION RUNNER & BACKEND INTEGRATION
-// ============================================================================
 
 async function runSimulation() {
   clearError();
@@ -785,9 +804,7 @@ function setEngineStatus(isServer) {
   }
 }
 
-// ============================================================================
 // REAL-TIME PLAYBACK ANIMATION & QUEUE STEPPER
-// ============================================================================
 
 function initAnimation(scheduleResult) {
   pauseAnimation();
@@ -955,14 +972,31 @@ function togglePlayPause() {
   else playAnimation();
 }
 
-// ============================================================================
 // MULTI-ALGORITHM BENCHMARK MATRIX
-// ============================================================================
+
+let isBenchmarking = false;
+let lastBenchmarkResults = null;
 
 async function runComparison() {
+  if (isBenchmarking) return;
+  syncProcessesFromDOM();
+  clearError();
+
   if (!state.processes.length) {
-    showError("Please add processes first before running benchmark.");
+    showError("Please add at least one process to run the benchmark.");
+    $("comparisonTableBody").innerHTML = `<tr><td colspan="9" class="text-center empty-cell">No processes available. Please add processes on the Simulator tab.</td></tr>`;
+    $("winnerBanner").classList.add("hidden");
     return;
+  }
+
+  // Validate duplicate PIDs
+  const pids = new Set();
+  for (const p of state.processes) {
+    if (pids.has(p.pid)) {
+      showError(`Duplicate Process ID detected: P${p.pid}. Every process must have a unique PID.`);
+      return;
+    }
+    pids.add(p.pid);
   }
 
   const algorithms = [
@@ -970,27 +1004,86 @@ async function runComparison() {
     "Round Robin", "HRRN", "LJF", "LRTF"
   ];
 
-  const quantum = Math.max(1, Number($("quantum").value) || 2);
-  const contextSwitch = Math.max(0, Number($("contextSwitch").value) || 0);
-  const higherPriorityFirst = $("priorityOrder").value === "higher";
+  const quantum = Math.max(1, Number($("quantum") ? $("quantum").value : 2) || 2);
+  const contextSwitch = Math.max(0, Number($("contextSwitch") ? $("contextSwitch").value : 0) || 0);
+  const higherPriorityFirst = $("priorityOrder") ? $("priorityOrder").value === "higher" : false;
 
   const options = { quantum, contextSwitch, higherPriorityFirst };
 
-  const results = [];
+  // Update summary info on benchmark tab
+  if ($("benchmarkProcCount")) $("benchmarkProcCount").textContent = `${state.processes.length} Processes`;
+  if ($("benchmarkQuantumVal")) $("benchmarkQuantumVal").textContent = `Q = ${quantum}`;
+  if ($("benchmarkCsVal")) $("benchmarkCsVal").textContent = `${contextSwitch} unit${contextSwitch === 1 ? '' : 's'}`;
+  if ($("benchmarkPriorityVal")) $("benchmarkPriorityVal").textContent = higherPriorityFirst ? "Higher = Higher" : "Lower = Higher";
 
-  for (const algo of algorithms) {
-    const runner = ClientSchedulers[algo];
-    if (runner) {
-      const res = runner(state.processes, options);
-      results.push(res);
+  // Visual loading feedback on button
+  isBenchmarking = true;
+  const btnText = $("benchmarkBtnText");
+  const origText = btnText ? btnText.textContent : "Benchmark All Algorithms";
+  if (btnText) btnText.textContent = "Benchmarking 9 Algorithms...";
+
+  let results = null;
+
+  // Try backend C++ server first if accessible
+  try {
+    const payload = {
+      quantum,
+      contextSwitch,
+      higherPriorityFirst,
+      processes: state.processes
+    };
+
+    const response = await fetch("/api/compare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      if (Array.isArray(data) && data.length > 0) {
+        results = data;
+        setEngineStatus(true);
+      }
+    }
+  } catch (err) {
+    // Backend offline / static mode - fallback to pure client engine
+    setEngineStatus(false);
+  }
+
+  // Pure JavaScript Client Engine Fallback
+  if (!results) {
+    results = [];
+    for (const algo of algorithms) {
+      const runner = ClientSchedulers[algo];
+      if (runner) {
+        try {
+          const res = runner(state.processes, options);
+          results.push(res);
+        } catch (e) {
+          console.error(`Error running ${algo}:`, e);
+        }
+      }
     }
   }
 
+  lastBenchmarkResults = results;
   renderComparisonCharts(results);
+
+  if ($("benchmarkTimestamp")) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    $("benchmarkTimestamp").innerHTML = `<span>✓ Evaluated 9 algorithms at ${timeStr}</span>`;
+  }
+
+  setTimeout(() => {
+    if (btnText) btnText.textContent = origText;
+    isBenchmarking = false;
+  }, 200);
 }
 
 function renderComparisonCharts(results) {
-  if (!results.length) return;
+  if (!results || !results.length) return;
 
   // Rank algorithms by combined performance (Score = avgWaiting + avgTurnaround)
   const ranked = [...results].sort((a, b) => {
@@ -1003,11 +1096,12 @@ function renderComparisonCharts(results) {
   const winner = ranked[0];
   $("winnerBanner").classList.remove("hidden");
   $("winnerTitle").textContent = `Recommended Algorithm: ${winner.algorithm}`;
-  $("winnerDesc").textContent = `Achieved optimal lowest average waiting time (${winner.metrics.avgWaiting.toFixed(2)}) and turnaround time (${winner.metrics.avgTurnaround.toFixed(2)}).`;
+  $("winnerDesc").textContent = `Achieved optimal lowest average waiting time (${winner.metrics.avgWaiting.toFixed(2)} units) and turnaround time (${winner.metrics.avgTurnaround.toFixed(2)} units).`;
 
   // Render Bar Charts
   const renderChart = (containerId, key, formatFn, isHigherBetter = false) => {
     const container = $(containerId);
+    if (!container) return;
     const maxVal = Math.max(...results.map(r => r.metrics[key])) || 1;
 
     container.innerHTML = results.map(r => {
@@ -1020,7 +1114,7 @@ function renderComparisonCharts(results) {
         <div class="chart-row">
           <span class="chart-algo-name" title="${r.algorithm}">${r.algorithm}</span>
           <div class="chart-bar-track">
-            <div class="chart-bar-fill" style="width: ${pct}%; background: ${fillColor};"></div>
+            <div class="chart-bar-fill animating" style="width: ${pct}%; background: ${fillColor};"></div>
           </div>
           <span class="chart-val-label">${formatFn(val)}</span>
         </div>
@@ -1039,6 +1133,12 @@ function renderComparisonCharts(results) {
     if (rankIdx === 0) rankBadgeClass = "rank-1";
     else if (rankIdx === 1) rankBadgeClass = "rank-2";
 
+    // Normalize algorithm selector name
+    let algoSelectVal = r.algorithm;
+    if (r.algorithm.startsWith("Priority (Non-Preemptive)") || r.algorithm === "Priority") {
+      algoSelectVal = "Priority";
+    }
+
     return `
       <tr>
         <td><strong>${r.algorithm}</strong></td>
@@ -1049,14 +1149,83 @@ function renderComparisonCharts(results) {
         <td>${r.metrics.throughput.toFixed(3)}</td>
         <td>${r.metrics.totalTime} units</td>
         <td><span class="rank-badge ${rankBadgeClass}">#${rankIdx + 1}</span></td>
+        <td style="text-align: center;">
+          <button class="btn-simulate-algo" data-algo="${algoSelectVal}" title="Simulate ${r.algorithm} in Timeline">
+            Simulate
+          </button>
+        </td>
       </tr>
     `;
   }).join("");
+
+  // Attach Simulate Button click handlers
+  document.querySelectorAll(".btn-simulate-algo").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const algo = btn.dataset.algo;
+      switchToSimulatorWithAlgo(algo);
+    });
+  });
 }
 
-// ============================================================================
+function switchToSimulatorWithAlgo(algo) {
+  const select = $("algorithm");
+  if (select) {
+    select.value = algo;
+    $("quantumBox").style.display = algo === "Round Robin" ? "flex" : "none";
+    $("priorityRuleBox").style.display = algo.includes("Priority") ? "flex" : "none";
+  }
+
+  // Switch to simulator tab
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+  const simTabBtn = document.querySelector('[data-tab="simulatorTab"]');
+  if (simTabBtn) simTabBtn.classList.add("active");
+  $("simulatorTab").classList.add("active");
+
+  runSimulation();
+}
+
+function exportBenchmarkCsv() {
+  if (!lastBenchmarkResults || !lastBenchmarkResults.length) {
+    showError("Please run the benchmark first before exporting.");
+    return;
+  }
+
+  const rows = [
+    ["Algorithm", "Avg Waiting Time", "Avg Turnaround Time", "Avg Response Time", "CPU Utilization (%)", "Throughput (proc/unit)", "Total Time (units)", "Rank"]
+  ];
+
+  const ranked = [...lastBenchmarkResults].sort((a, b) => {
+    const scoreA = a.metrics.avgWaiting + a.metrics.avgTurnaround;
+    const scoreB = b.metrics.avgWaiting + b.metrics.avgTurnaround;
+    return scoreA - scoreB;
+  });
+
+  ranked.forEach((r, idx) => {
+    rows.push([
+      `"${r.algorithm}"`,
+      r.metrics.avgWaiting.toFixed(2),
+      r.metrics.avgTurnaround.toFixed(2),
+      r.metrics.avgResponse.toFixed(2),
+      r.metrics.cpuUtilization.toFixed(1),
+      r.metrics.throughput.toFixed(3),
+      r.metrics.totalTime,
+      `#${idx + 1}`
+    ]);
+  });
+
+  const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "cpu_scheduling_benchmark_matrix.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 // PRESETS & CSV IMPORT / EXPORT
-// ============================================================================
 
 const PRESETS = {
   sample: [
@@ -1091,15 +1260,25 @@ const PRESETS = {
   ]
 };
 
+function resetPresetDropdown() {
+  if ($("presetSelect")) {
+    $("presetSelect").value = "";
+  }
+}
+
 function loadPreset(key) {
   if (PRESETS[key]) {
     state.processes = JSON.parse(JSON.stringify(PRESETS[key]));
+    if ($("presetSelect")) {
+      $("presetSelect").value = key;
+    }
     renderProcesses();
     runSimulation();
   }
 }
 
 function randomizeProcesses() {
+  resetPresetDropdown();
   const count = Math.floor(Math.random() * 4) + 4; // 4 to 7
   const procs = [];
   let curArr = 0;
@@ -1158,6 +1337,7 @@ function importCsv(event) {
     }
 
     if (procs.length > 0) {
+      resetPresetDropdown();
       state.processes = procs;
       renderProcesses();
       runSimulation();
@@ -1183,13 +1363,12 @@ function exportResultsCsv() {
   document.body.removeChild(link);
 }
 
-// ============================================================================
 // EVENT LISTENERS & INITIALIZATION
-// ============================================================================
 
 $("run").addEventListener("click", runSimulation);
 
 $("add").addEventListener("click", () => {
+  resetPresetDropdown();
   const nextPid = state.processes.length
     ? Math.max(...state.processes.map(p => p.pid)) + 1
     : 1;
@@ -1204,6 +1383,7 @@ $("add").addEventListener("click", () => {
 });
 
 $("clearAllBtn").addEventListener("click", () => {
+  resetPresetDropdown();
   state.processes = [];
   renderProcesses();
 });
@@ -1216,7 +1396,6 @@ $("exportResultsBtn").addEventListener("click", exportResultsCsv);
 $("presetSelect").addEventListener("change", e => {
   if (e.target.value) {
     loadPreset(e.target.value);
-    e.target.value = "";
   }
 });
 
@@ -1269,6 +1448,21 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 });
 
 $("runComparisonBtn").addEventListener("click", runComparison);
+
+if ($("quickBenchmarkBtn")) {
+  $("quickBenchmarkBtn").addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    const compTabBtn = document.querySelector('[data-tab="compareTab"]');
+    if (compTabBtn) compTabBtn.classList.add("active");
+    $("compareTab").classList.add("active");
+    runComparison();
+  });
+}
+
+if ($("exportBenchmarkCsvBtn")) {
+  $("exportBenchmarkCsvBtn").addEventListener("click", exportBenchmarkCsv);
+}
 
 // Theory Modal
 $("openTheoryBtn").addEventListener("click", () => $("theoryModal").classList.remove("hidden"));
