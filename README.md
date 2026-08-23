@@ -1,89 +1,93 @@
-# CPU Scheduling & OS Process Simulator Pro
+# CPU Scheduling & OS Process Simulator
 
-An interactive, full-featured Operating System Process & CPU Scheduling Simulator. Built with a high-performance **C++ OOP Engine**, **HTTP API Server**, and a modern **Vanilla JavaScript & Glassmorphic CSS Web Application**.
-
----
-
-## 🚀 Key Features
-
-### 🧠 9 CPU Scheduling Algorithms
-1. **FCFS** (First-Come, First-Served)
-2. **SJF** (Shortest Job First — Non-Preemptive)
-3. **SRTF** (Shortest Remaining Time First — Preemptive SJF)
-4. **Priority (Non-Preemptive)** (Configurable lower/higher priority order)
-5. **Priority (Preemptive)**
-6. **Round Robin (RR)** (Configurable Time Quantum $Q$)
-7. **HRRN** (Highest Response Ratio Next — Aging/Anti-Starvation)
-8. **LJF** (Longest Job First)
-9. **LRTF** (Longest Remaining Time First)
-
-### 📊 Rich Visualizations & Controls
-- **Dual-Engine Execution**: Runs 100% in any browser without dependencies, or automatically synchronizes with the C++ backend server.
-- **Interactive Gantt Chart**: Responsive segments with idle CPU periods, context switch overhead blocks, and detailed hover tooltips.
-- **Live Step-by-Step Playback Animator**: Play, pause, step forward/backward, and scrub the timeline to inspect the **CPU Core**, **Ready Queue**, and **Process States (Not Arrived, Ready, Running, Completed)**.
-- **Cross-Algorithm Comparison Matrix**: 1-click benchmarking across all 9 algorithms with ranking and comparative bar visualizers.
-- **Context Switch Simulation**: Simulate realistic OS dispatcher switching overhead.
-- **Educational Presets**: One-click loaders for *Convoy Effect*, *Priority Starvation*, *Round Robin Quantum Sensitivity*, and *Intermittent Idle Gaps*.
-- **CSV Data Management**: Import and export process batches and results.
-- **OS Theory & Formulas Guide**: Built-in modal explaining $TAT = CT - AT$, $WT = TAT - BT$, $RT = FirstRun - AT$, CPU Utilization, and HRRN response ratios.
+An interactive simulator for exploring and visualizing CPU scheduling algorithms used in operating systems. The project includes a core scheduling library in C++, an optional HTTP server using Crow, and a client-side web interface built with standard HTML, CSS, and JavaScript.
 
 ---
 
-## 🛠️ Project Structure
+## Features
+
+### Supported Scheduling Algorithms
+1. **First-Come, First-Served (FCFS)**
+2. **Shortest Job First (SJF)** (Non-Preemptive)
+3. **Shortest Remaining Time First (SRTF)** (Preemptive SJF)
+4. **Priority Scheduling (Non-Preemptive)** (Configurable higher/lower priority conventions)
+5. **Priority Scheduling (Preemptive)**
+6. **Round Robin (RR)** (Configurable time quantum)
+7. **Highest Response Ratio Next (HRRN)** (Aging-aware scheduling)
+8. **Longest Job First (LJF)**
+9. **Longest Remaining Time First (LRTF)**
+
+### Visualization & Simulation Tools
+- **Client & Backend Support**: Runs directly in any modern web browser using client-side JavaScript, with optional integration into the C++ backend server.
+- **Interactive Gantt Chart**: Visual timeline showing process execution spans, CPU idle periods, context switch overheads, and tooltip breakdowns.
+- **Step-by-Step Playback**: Step forward, step backward, or scrub through execution time to inspect ready queue states and process lifecycles (Not Arrived, Ready, Running, Completed).
+- **Algorithm Benchmark Matrix**: Compare all 9 algorithms side-by-side with visual performance charts and ranking tables based on waiting and turnaround times.
+- **Context Switch Overhead**: Configure dispatcher overhead per process switch.
+- **Presets & Workloads**: Built-in workloads demonstrating scenarios like the Convoy Effect, starvation, Round Robin quantum tuning, and CPU idle gaps.
+- **Data Import & Export**: Import and export process sets and evaluation results via CSV files.
+
+---
+
+## Project Structure
 
 ```
 cpu_scheduling_os_simulator/
 ├── include/
-│   └── Scheduler.h          # Abstract Scheduler interface & derived class declarations
+│   └── Scheduler.h          # Abstract Scheduler base class and algorithm declarations
 ├── src/
-│   ├── Scheduler.cpp        # C++ implementations of all 9 scheduling algorithms
-│   └── main.cpp             # Crow HTTP server & REST API endpoints (/api/schedule, /api/compare)
+│   ├── Scheduler.cpp        # Implementations for all 9 scheduling algorithms
+│   └── main.cpp             # Crow HTTP server exposing /api/schedule and /api/compare
 ├── tests/
-│   └── test_scheduler.cpp   # Automated C++ test suite
+│   └── test_scheduler.cpp   # Unit test suite for schedulers and edge cases
 ├── web/
-│   ├── index.html           # Modern responsive HTML5 UI layout
-│   ├── style.css            # Dark/light cyber glassmorphism design system
-│   └── app.js               # Client-side simulation engine, playback animator & UI controller
-├── CMakeLists.txt           # Build configuration
+│   ├── index.html           # Web interface layout
+│   ├── style.css            # Responsive styles and theme variables
+│   └── app.js               # Client scheduling engine, UI event handlers, and animation logic
+├── CMakeLists.txt           # CMake build configuration
 └── README.md                # Project documentation
 ```
 
 ---
 
-## ⚡ Quick Start
+## Getting Started
 
-### 1. Standalone Web Simulator (Direct Browser Access)
-Simply open `web/index.html` in any modern web browser or start a lightweight static server:
-- Open `web/index.html` directly in Chrome / Firefox / Edge.
-- Or use VS Code Live Server / Python:
+### 1. Running the Web Interface Directly
+The web application is standalone and does not require compiling the backend to run. Open `web/index.html` directly in your browser:
+
+- Double-click `web/index.html` or open it with Chrome, Firefox, or Edge.
+- Alternatively, serve it locally using Python:
   ```bash
   python -m http.server 8000 --directory web
   ```
-  Then visit `http://localhost:8000`.
+  Then navigate to `http://localhost:8000`.
 
-### 2. C++ Unit Tests
-Compile and run the test suite:
+### 2. Compiling and Running Tests (C++)
+You can compile and run the C++ unit test suite using any C++14 compatible compiler (such as GCC, Clang, or MSVC):
+
 ```powershell
 g++ -std=c++14 -Iinclude src/Scheduler.cpp tests/test_scheduler.cpp -o test_runner.exe
 .\test_runner.exe
 ```
 
-### 3. C++ HTTP Server (with CMake & Crow)
+### 3. Building and Running the C++ Server
+If you want to run the C++ HTTP backend server:
+
 ```bash
 cmake -S . -B build
 cmake --build build --config Release
 .\build\Release\cpu_scheduler.exe
 ```
-Then visit `http://localhost:18080`.
+
+The server will start listening at `http://localhost:18080`.
 
 ---
 
-## 📐 Formulas & Metrics
+## Key Formulas & Metrics
 
-| Metric | Formula | Description |
+| Metric | Formula | Explanation |
 | :--- | :--- | :--- |
-| **Turnaround Time (TAT)** | $\text{TAT} = \text{CT} - \text{AT}$ | Total time elapsed from submission to completion. |
-| **Waiting Time (WT)** | $\text{WT} = \text{TAT} - \text{BT}$ | Total time spent waiting in the ready queue. |
-| **Response Time (RT)** | $\text{RT} = \text{First Run} - \text{AT}$ | Time taken from arrival until first CPU allocation. |
-| **CPU Utilization** | $\frac{\text{Busy Time}}{\text{Total Time}} \times 100\%$ | Percentage of total timeline CPU was active. |
-| **HRRN Ratio** | $\frac{W + S}{S} = 1 + \frac{W}{S}$ | Dynamic response ratio (Waiting $W$, Burst $S$). |
+| **Turnaround Time (TAT)** | $\text{TAT} = \text{CT} - \text{AT}$ | Elapsed time from process arrival to final completion. |
+| **Waiting Time (WT)** | $\text{WT} = \text{TAT} - \text{BT}$ | Total time a process spent waiting in the ready queue. |
+| **Response Time (RT)** | $\text{RT} = \text{First Run} - \text{AT}$ | Time taken from arrival until the first CPU burst starts. |
+| **CPU Utilization** | $\frac{\text{Busy Time}}{\text{Total Time}} \times 100\%$ | Fraction of total simulation time the CPU spent actively running processes. |
+| **HRRN Response Ratio** | $R = \frac{W + S}{S} = 1 + \frac{W}{S}$ | Dynamic priority based on current waiting time $W$ and service burst $S$. |
