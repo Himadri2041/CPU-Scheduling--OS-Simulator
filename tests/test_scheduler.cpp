@@ -92,11 +92,33 @@ void testContextSwitchAndIdle() {
     std::cout << "[PASS] Idle and Context Switch Test\n";
 }
 
+void testPreemptiveContextSwitchArrival() {
+    std::vector<Process> procs = {
+        {1, 0, 5, 1},
+        {2, 1, 3, 1},
+        {3, 2, 1, 1}
+    };
+
+    SchedulerOptions opts;
+    opts.contextSwitch = 2;
+
+    auto srtf = createScheduler("SRTF");
+    auto res = srtf->run(procs, opts);
+
+    // [0..1]: P1, [1..3]: CS(-2), [3..4]: P3 (arrived at t=2 during CS)
+    assert(res.gantt.size() >= 3);
+    assert(res.gantt[0].pid == 1 && res.gantt[0].start == 0 && res.gantt[0].end == 1);
+    assert(res.gantt[1].pid == -2 && res.gantt[1].start == 1 && res.gantt[1].end == 3);
+    assert(res.gantt[2].pid == 3 && res.gantt[2].start == 3 && res.gantt[2].end == 4);
+    std::cout << "[PASS] Preemptive Context Switch Re-evaluation Test\n";
+}
+
 int main() {
     try {
         std::cout << "Running OS CPU Scheduling Engine Tests...\n";
         testAllAlgorithms();
         testContextSwitchAndIdle();
+        testPreemptiveContextSwitchArrival();
         std::cout << "All 10+ scheduler test suites passed successfully!\n";
         return 0;
     } catch (const std::exception& e) {

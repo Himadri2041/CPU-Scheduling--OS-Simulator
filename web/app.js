@@ -1,7 +1,3 @@
-/**
- * OS CPU SCHEDULING SIMULATOR PRO
- * Full standalone Client-Side Engine + C++ Backend Gateway + Real-time Animation
- */
 
 // Color palette for processes
 const PROCESS_COLORS = [
@@ -165,9 +161,9 @@ const ClientSchedulers = {
       for (let i = 0; i < n; i++) {
         if (done[i] || p[i].arrival > time) continue;
         if (best === -1 ||
-            p[i].burst < p[best].burst ||
-            (p[i].burst === p[best].burst && p[i].arrival < p[best].arrival) ||
-            (p[i].burst === p[best].burst && p[i].arrival === p[best].arrival && p[i].pid < p[best].pid)) {
+          p[i].burst < p[best].burst ||
+          (p[i].burst === p[best].burst && p[i].arrival < p[best].arrival) ||
+          (p[i].burst === p[best].burst && p[i].arrival === p[best].arrival && p[i].pid < p[best].pid)) {
           best = i;
         }
       }
@@ -208,9 +204,9 @@ const ClientSchedulers = {
       for (let i = 0; i < n; i++) {
         if (rem[i] <= 0 || processes[i].arrival > time) continue;
         if (best === -1 ||
-            rem[i] < rem[best] ||
-            (rem[i] === rem[best] && processes[i].arrival < processes[best].arrival) ||
-            (rem[i] === rem[best] && processes[i].arrival === processes[best].arrival && processes[i].pid < processes[best].pid)) {
+          rem[i] < rem[best] ||
+          (rem[i] === rem[best] && processes[i].arrival < processes[best].arrival) ||
+          (rem[i] === rem[best] && processes[i].arrival === processes[best].arrival && processes[i].pid < processes[best].pid)) {
           best = i;
         }
       }
@@ -229,6 +225,8 @@ const ClientSchedulers = {
       if (lastPid !== -1 && lastPid !== processes[best].pid && opts.contextSwitch > 0) {
         addSegment(g, -2, time, time + opts.contextSwitch);
         time += opts.contextSwitch;
+        lastPid = -1;
+        continue;
       }
 
       addSegment(g, processes[best].pid, time, time + 1);
@@ -257,7 +255,7 @@ const ClientSchedulers = {
           const better = comparePriorityVal(p[i].priority, p[best].priority, opts.higherPriorityFirst);
           const equal = p[i].priority === p[best].priority;
           if (better || (equal && p[i].arrival < p[best].arrival) ||
-              (equal && p[i].arrival === p[best].arrival && p[i].pid < p[best].pid)) {
+            (equal && p[i].arrival === p[best].arrival && p[i].pid < p[best].pid)) {
             best = i;
           }
         }
@@ -304,7 +302,7 @@ const ClientSchedulers = {
           const better = comparePriorityVal(processes[i].priority, processes[best].priority, opts.higherPriorityFirst);
           const equal = processes[i].priority === processes[best].priority;
           if (better || (equal && processes[i].arrival < processes[best].arrival) ||
-              (equal && processes[i].arrival === processes[best].arrival && processes[i].pid < processes[best].pid)) {
+            (equal && processes[i].arrival === processes[best].arrival && processes[i].pid < processes[best].pid)) {
             best = i;
           }
         }
@@ -324,6 +322,8 @@ const ClientSchedulers = {
       if (lastPid !== -1 && lastPid !== processes[best].pid && opts.contextSwitch > 0) {
         addSegment(g, -2, time, time + opts.contextSwitch);
         time += opts.contextSwitch;
+        lastPid = -1;
+        continue;
       }
 
       addSegment(g, processes[best].pid, time, time + 1);
@@ -409,8 +409,8 @@ const ClientSchedulers = {
         const rr = (waiting + p[i].burst) / p[i].burst;
 
         if (best === -1 || rr > bestRR ||
-            (Math.abs(rr - bestRR) < 1e-9 && p[i].arrival < p[best].arrival) ||
-            (Math.abs(rr - bestRR) < 1e-9 && p[i].arrival === p[best].arrival && p[i].pid < p[best].pid)) {
+          (Math.abs(rr - bestRR) < 1e-9 && p[i].arrival < p[best].arrival) ||
+          (Math.abs(rr - bestRR) < 1e-9 && p[i].arrival === p[best].arrival && p[i].pid < p[best].pid)) {
           best = i;
           bestRR = rr;
         }
@@ -453,9 +453,9 @@ const ClientSchedulers = {
       for (let i = 0; i < n; i++) {
         if (done[i] || p[i].arrival > time) continue;
         if (best === -1 ||
-            p[i].burst > p[best].burst ||
-            (p[i].burst === p[best].burst && p[i].arrival < p[best].arrival) ||
-            (p[i].burst === p[best].burst && p[i].arrival === p[best].arrival && p[i].pid < p[best].pid)) {
+          p[i].burst > p[best].burst ||
+          (p[i].burst === p[best].burst && p[i].arrival < p[best].arrival) ||
+          (p[i].burst === p[best].burst && p[i].arrival === p[best].arrival && p[i].pid < p[best].pid)) {
           best = i;
         }
       }
@@ -496,9 +496,9 @@ const ClientSchedulers = {
       for (let i = 0; i < n; i++) {
         if (rem[i] <= 0 || processes[i].arrival > time) continue;
         if (best === -1 ||
-            rem[i] > rem[best] ||
-            (rem[i] === rem[best] && processes[i].arrival < processes[best].arrival) ||
-            (rem[i] === rem[best] && processes[i].arrival === processes[best].arrival && processes[i].pid < processes[best].pid)) {
+          rem[i] > rem[best] ||
+          (rem[i] === rem[best] && processes[i].arrival < processes[best].arrival) ||
+          (rem[i] === rem[best] && processes[i].arrival === processes[best].arrival && processes[i].pid < processes[best].pid)) {
           best = i;
         }
       }
@@ -517,6 +517,8 @@ const ClientSchedulers = {
       if (lastPid !== -1 && lastPid !== processes[best].pid && opts.contextSwitch > 0) {
         addSegment(g, -2, time, time + opts.contextSwitch);
         time += opts.contextSwitch;
+        lastPid = -1;
+        continue;
       }
 
       addSegment(g, processes[best].pid, time, time + 1);
@@ -531,21 +533,78 @@ const ClientSchedulers = {
 
 // UI RENDERING & PROCESS CONTROL
 
+function parseStrictNumber(value) {
+  if (typeof value === "number") return Number.isFinite(value) ? value : NaN;
+  const trimmed = String(value ?? "").trim();
+  if (trimmed === "") return NaN;
+  const num = Number(trimmed);
+  return Number.isFinite(num) ? num : NaN;
+}
+
+function validateSimulationInputs(requireQuantum) {
+  if (!state.processes.length) {
+    return { error: "Please add at least one process to simulate." };
+  }
+
+  const pids = new Set();
+  for (let i = 0; i < state.processes.length; i++) {
+    const p = state.processes[i];
+    if (!Number.isFinite(p.pid) || !Number.isInteger(p.pid) || p.pid < 0) {
+      return { error: `Row ${i + 1}: PID must be a valid non-negative integer.` };
+    }
+    if (pids.has(p.pid)) {
+      return { error: `Duplicate Process ID detected: P${p.pid}. Every process must have a unique PID.` };
+    }
+    pids.add(p.pid);
+
+    if (!Number.isFinite(p.arrival) || p.arrival < 0) {
+      return { error: `Process P${p.pid}: Arrival time must be a valid finite non-negative number.` };
+    }
+    if (!Number.isFinite(p.burst) || p.burst <= 0) {
+      return { error: `Process P${p.pid}: Burst time must be a valid finite positive number.` };
+    }
+    if (!Number.isFinite(p.priority)) {
+      return { error: `Process P${p.pid}: Priority must be a valid finite number.` };
+    }
+  }
+
+  const quantumEl = $("quantum");
+  const quantum = quantumEl ? parseStrictNumber(quantumEl.value) : 2;
+  if (requireQuantum && (!Number.isFinite(quantum) || quantum <= 0)) {
+    return { error: "Time Quantum must be a valid finite positive number." };
+  }
+
+  const csEl = $("contextSwitch");
+  const contextSwitch = csEl ? parseStrictNumber(csEl.value) : 0;
+  if (!Number.isFinite(contextSwitch) || contextSwitch < 0) {
+    return { error: "Context Switch Overhead must be a valid finite non-negative number." };
+  }
+
+  const higherPriorityFirst = $("priorityOrder") ? $("priorityOrder").value === "higher" : false;
+  return {
+    options: {
+      quantum: Number.isFinite(quantum) && quantum > 0 ? quantum : 2,
+      contextSwitch,
+      higherPriorityFirst
+    }
+  };
+}
+
 function syncProcessesFromDOM() {
   const rows = document.querySelectorAll("#processes tr");
   if (!rows || rows.length === 0) return;
   const procs = [];
-  rows.forEach((row, i) => {
+  rows.forEach(row => {
     const pidInput = row.querySelector('input[data-k="pid"]');
     const arrInput = row.querySelector('input[data-k="arrival"]');
     const burstInput = row.querySelector('input[data-k="burst"]');
     const prioInput = row.querySelector('input[data-k="priority"]');
     if (pidInput && arrInput && burstInput && prioInput) {
       procs.push({
-        pid: Math.max(1, parseInt(pidInput.value, 10) || (i + 1)),
-        arrival: Math.max(0, parseInt(arrInput.value, 10) || 0),
-        burst: Math.max(1, parseInt(burstInput.value, 10) || 1),
-        priority: Math.max(0, parseInt(prioInput.value, 10) || 0)
+        pid: parseStrictNumber(pidInput.value),
+        arrival: parseStrictNumber(arrInput.value),
+        burst: parseStrictNumber(burstInput.value),
+        priority: parseStrictNumber(prioInput.value)
       });
     }
   });
@@ -587,7 +646,7 @@ function renderProcesses() {
       resetPresetDropdown();
       const i = Number(e.target.dataset.i);
       const k = e.target.dataset.k;
-      state.processes[i][k] = Math.max(k === "burst" || k === "pid" ? 1 : 0, Number(e.target.value));
+      state.processes[i][k] = parseStrictNumber(e.target.value);
     });
   });
 
@@ -715,33 +774,18 @@ function updateMetricsUI(metrics, gantt) {
 // SIMULATION RUNNER & BACKEND INTEGRATION
 
 async function runSimulation() {
+  syncProcessesFromDOM();
   clearError();
 
-  if (!state.processes.length) {
-    showError("Please add at least one process to simulate.");
+  const algorithm = $("algorithm").value;
+  const validation = validateSimulationInputs(algorithm === "Round Robin");
+  if (validation.error) {
+    showError(validation.error);
     return;
   }
 
-  // Validate processes
-  const pids = new Set();
-  for (const p of state.processes) {
-    if (pids.has(p.pid)) {
-      showError(`Duplicate Process ID detected: P${p.pid}. Every process must have a unique PID.`);
-      return;
-    }
-    pids.add(p.pid);
-  }
-
-  const algorithm = $("algorithm").value;
-  const quantum = Math.max(1, Number($("quantum").value) || 2);
-  const contextSwitch = Math.max(0, Number($("contextSwitch").value) || 0);
-  const higherPriorityFirst = $("priorityOrder").value === "higher";
-
-  const options = {
-    quantum,
-    contextSwitch,
-    higherPriorityFirst
-  };
+  const options = validation.options;
+  const { quantum, contextSwitch, higherPriorityFirst } = options;
 
   let data = null;
 
@@ -917,10 +961,10 @@ function updateAnimationStep(time) {
   $("notArrivedCount").textContent = notArrivedCount;
   $("completedCount").textContent = completedCount;
 
-  // Render Ready Queue Track
+  // Render Ready Processes Track
   const qContainer = $("readyQueueContainer");
   if (readyQueueProcesses.length === 0) {
-    qContainer.innerHTML = `<span class="queue-empty-text">Queue is currently empty.</span>`;
+    qContainer.innerHTML = `<span class="queue-empty-text">No ready processes.</span>`;
   } else {
     qContainer.innerHTML = readyQueueProcesses.map(p => {
       const color = getProcessColor(p.pid);
@@ -931,6 +975,19 @@ function updateAnimationStep(time) {
         </div>
       `;
     }).join("");
+  }
+
+  if (state.currentTime < state.maxTime) {
+    if (state.isPlaying) {
+      $("playbackStatusBadge").className = "status-pill status-running";
+      $("playbackStatusBadge").textContent = "Running";
+    } else if (state.currentTime === 0) {
+      $("playbackStatusBadge").className = "status-pill status-ready";
+      $("playbackStatusBadge").textContent = "Ready";
+    } else {
+      $("playbackStatusBadge").className = "status-pill status-paused";
+      $("playbackStatusBadge").textContent = "Paused";
+    }
   }
 }
 
@@ -949,6 +1006,9 @@ function playAnimation() {
   state.playbackInterval = setInterval(() => {
     if (state.currentTime < state.maxTime) {
       updateAnimationStep(state.currentTime + 1);
+      if (state.currentTime >= state.maxTime) {
+        pauseAnimation();
+      }
     } else {
       pauseAnimation();
     }
@@ -959,8 +1019,16 @@ function pauseAnimation() {
   state.isPlaying = false;
   $("playBtnText").textContent = "Play";
   $("playIcon").innerHTML = `<polygon points="5 3 19 12 5 21 5 3"></polygon>`;
-  $("playbackStatusBadge").className = "status-pill status-paused";
-  $("playbackStatusBadge").textContent = "Paused";
+  if (state.currentTime >= state.maxTime && state.maxTime > 0) {
+    $("playbackStatusBadge").className = "status-pill status-done";
+    $("playbackStatusBadge").textContent = "Completed";
+  } else if (state.currentTime === 0) {
+    $("playbackStatusBadge").className = "status-pill status-ready";
+    $("playbackStatusBadge").textContent = "Ready";
+  } else {
+    $("playbackStatusBadge").className = "status-pill status-paused";
+    $("playbackStatusBadge").textContent = "Paused";
+  }
   if (state.playbackInterval) {
     clearInterval(state.playbackInterval);
     state.playbackInterval = null;
@@ -989,14 +1057,10 @@ async function runComparison() {
     return;
   }
 
-  // Validate duplicate PIDs
-  const pids = new Set();
-  for (const p of state.processes) {
-    if (pids.has(p.pid)) {
-      showError(`Duplicate Process ID detected: P${p.pid}. Every process must have a unique PID.`);
-      return;
-    }
-    pids.add(p.pid);
+  const validation = validateSimulationInputs(true);
+  if (validation.error) {
+    showError(validation.error);
+    return;
   }
 
   const algorithms = [
@@ -1004,11 +1068,8 @@ async function runComparison() {
     "Round Robin", "HRRN", "LJF", "LRTF"
   ];
 
-  const quantum = Math.max(1, Number($("quantum") ? $("quantum").value : 2) || 2);
-  const contextSwitch = Math.max(0, Number($("contextSwitch") ? $("contextSwitch").value : 0) || 0);
-  const higherPriorityFirst = $("priorityOrder") ? $("priorityOrder").value === "higher" : false;
-
-  const options = { quantum, contextSwitch, higherPriorityFirst };
+  const options = validation.options;
+  const { quantum, contextSwitch, higherPriorityFirst } = options;
 
   // Update summary info on benchmark tab
   if ($("benchmarkProcCount")) $("benchmarkProcCount").textContent = `${state.processes.length} Processes`;
@@ -1096,7 +1157,7 @@ function renderComparisonCharts(results) {
   const winner = ranked[0];
   $("winnerBanner").classList.remove("hidden");
   $("winnerTitle").textContent = `Recommended Algorithm: ${winner.algorithm}`;
-  $("winnerDesc").textContent = `Achieved optimal lowest average waiting time (${winner.metrics.avgWaiting.toFixed(2)} units) and turnaround time (${winner.metrics.avgTurnaround.toFixed(2)} units).`;
+  $("winnerDesc").textContent = `Best Combined Score (${(winner.metrics.avgWaiting + winner.metrics.avgTurnaround).toFixed(2)}): avg waiting time ${winner.metrics.avgWaiting.toFixed(2)} units and avg turnaround time ${winner.metrics.avgTurnaround.toFixed(2)} units.`;
 
   // Render Bar Charts
   const renderChart = (containerId, key, formatFn, isHigherBetter = false) => {
@@ -1319,7 +1380,7 @@ function importCsv(event) {
   if (!file) return;
 
   const reader = new FileReader();
-  reader.onload = function(e) {
+  reader.onload = function (e) {
     const text = e.target.result;
     const lines = text.trim().split("\n");
     const procs = [];

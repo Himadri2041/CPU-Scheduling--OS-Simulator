@@ -230,6 +230,8 @@ ScheduleResult SRTFScheduler::run(const std::vector<Process>& input, const Sched
         if (lastPid != -1 && lastPid != input[best].pid && options.contextSwitch > 0) {
             addSegment(g, -2, time, time + options.contextSwitch);
             time += options.contextSwitch;
+            lastPid = -1;
+            continue;
         }
 
         addSegment(g, input[best].pid, time, time + 1);
@@ -338,6 +340,8 @@ ScheduleResult PreemptivePriorityScheduler::run(const std::vector<Process>& inpu
         if (lastPid != -1 && lastPid != input[best].pid && options.contextSwitch > 0) {
             addSegment(g, -2, time, time + options.contextSwitch);
             time += options.contextSwitch;
+            lastPid = -1;
+            continue;
         }
 
         addSegment(g, input[best].pid, time, time + 1);
@@ -560,6 +564,8 @@ ScheduleResult LRTFScheduler::run(const std::vector<Process>& input, const Sched
         if (lastPid != -1 && lastPid != input[best].pid && options.contextSwitch > 0) {
             addSegment(g, -2, time, time + options.contextSwitch);
             time += options.contextSwitch;
+            lastPid = -1;
+            continue;
         }
 
         addSegment(g, input[best].pid, time, time + 1);

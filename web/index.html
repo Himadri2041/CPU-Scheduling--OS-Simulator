@@ -239,7 +239,7 @@
         <section class="card playback-card">
           <div class="card-header">
             <div class="card-title-group">
-              <h2>Real-Time CPU Execution & Ready Queue Visualizer</h2>
+              <h2>Real-Time CPU Execution & Ready Processes Visualizer</h2>
               <span id="playbackStatusBadge" class="status-pill status-ready">Ready</span>
             </div>
             <div class="playback-controls">
@@ -285,11 +285,11 @@
               </div>
             </div>
 
-            <!-- READY QUEUE & PROCESS STATES -->
+            <!-- READY PROCESSES & STATES -->
             <div class="queue-panel">
-              <div class="panel-tag">Ready Queue (RAM)</div>
+              <div class="panel-tag">Ready Processes</div>
               <div id="readyQueueContainer" class="ready-queue-track">
-                <span class="queue-empty-text">Queue is currently empty.</span>
+                <span class="queue-empty-text">No ready processes.</span>
               </div>
 
               <div class="process-state-counts">
@@ -413,7 +413,7 @@
             <div class="winner-trophy">🏆</div>
             <div>
               <h3 id="winnerTitle">Recommended Algorithm: —</h3>
-              <p id="winnerDesc">Achieved the lowest average turnaround and waiting time for this workload.</p>
+              <p id="winnerDesc">Best Combined Score (Avg Waiting + Avg Turnaround) for this workload.</p>
             </div>
           </div>
 
@@ -559,10 +559,6 @@
       </div>
     </div>
 
-    <!-- FOOTER -->
-    <footer class="app-footer">
-      <p>CPU Scheduling OS Simulator • C++ Core Engine & Modern Browser Architecture • Designed for Operating System Education & Placement Prep</p>
-    </footer>
   </div>
 
   <script src="app.js"></script>
